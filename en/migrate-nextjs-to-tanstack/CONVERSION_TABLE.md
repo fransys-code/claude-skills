@@ -17,8 +17,11 @@ Exhaustive reference to load during migration. All patterns come from TanStack I
 | `src/app/loading.tsx` | -> `pendingComponent` in the route | No file convention |
 | `src/app/error.tsx` | -> `errorComponent` in the route | No file convention |
 | `src/app/not-found.tsx` | -> `notFoundComponent` in `__root` | Root-level configuration |
-| `src/app/(marketing)/page.tsx` | `src/routes/(marketing).tsx` + child routes | Pathless layout via TanStack layout route |
-| `middleware.ts` | Logic in `beforeLoad` or `createServerFn` middleware | Case by case |
+| `src/app/(marketing)/page.tsx` (without `layout.tsx`) | `src/routes/(marketing)/index.tsx` | `(group)` = organization folder, no layout, does not appear in the URL |
+| `src/app/(marketing)/layout.tsx` | `src/routes/_marketing.tsx` + children in `src/routes/_marketing/` | Pathless layout = `_` prefix, renders `<Outlet />` |
+| `middleware.ts` | Logic in `beforeLoad` (`_authed` layout) or `createMiddleware` | Case by case |
+| `next.config` headers/redirects | `nitro({ routeRules })` in `vite.config.ts` | See §20 |
+| Dynamic `public/robots.txt` (`app/robots.ts`) | `src/routes/robots[.]txt.ts` with `server.handlers.GET` | `[.]` escapes the dot in the route name |
 
 ## 2. Root layout (__root.tsx)
 
@@ -43,14 +46,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 ```tsx
 // src/routes/__root.tsx
 import { createRootRoute, HeadContent, Outlet, Scripts } from '@tanstack/react-router'
+import appCss from '@/globals.css?url'
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
+      { charSet: 'utf-8' },  // Next injected these automatically: declare here
+      { name: 'viewport', content: 'width=device-width, initial-scale=1' },
       { title: 'My App' },
       { name: 'description', content: '...' },
     ],
     links: [
+      { rel: 'stylesheet', href: appCss },  // global CSS (Tailwind) via ?url
       { rel: 'icon', href: '/favicon.ico' },
     ],
   }),
@@ -186,6 +193,17 @@ function Search() {
 }
 ```
 
+### Loader depending on a search param: `loaderDeps` MANDATORY
+```tsx
+export const Route = createFileRoute('/search')({
+  validateSearch: z.object({ q: z.string().optional() }),
+  loaderDeps: ({ search }) => ({ q: search.q }),
+  loader: ({ deps }) => searchPosts({ data: { q: deps.q } }),
+  component: Search,
+})
+```
+Without `loaderDeps`, the loader only re-runs when path params change: changing only `?q=` updates the URL but not the data.
+
 ## 7. Server Action -> Server Function
 
 ### Next.js
@@ -290,12 +308,16 @@ router.back()
 
 ### TanStack Start
 ```tsx
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useRouter, useCanGoBack } from '@tanstack/react-router'
 
 const navigate = useNavigate()
+const router = useRouter()
+const canGoBack = useCanGoBack()
+
 navigate({ to: '/posts/$postId', params: { postId: id } })
 navigate({ to: '/login', replace: true })
-navigate({ to: '..' })  // back
+if (canGoBack) router.history.back()  // back (navigate({ to: '..' }) goes up to the parent, it is NOT a back)
+router.invalidate()                   // equivalent of router.refresh()
 ```
 
 ## 11. Image
@@ -383,23 +405,30 @@ export function middleware(req: NextRequest) {
 }
 ```
 
-### TanStack Start - Option A: beforeLoad (simple auth)
+### TanStack Start - Option A: beforeLoad on a pathless layout (simple auth)
 ```tsx
-// src/routes/(authed).tsx
-export const Route = createFileRoute('/(authed)')({
-  beforeLoad: ({ context }) => {
-    if (!context.session) {
+// src/routes/_authed.tsx  -> protected routes go in src/routes/_authed/
+import { createFileRoute, Outlet, redirect } from '@tanstack/react-router'
+
+export const Route = createFileRoute('/_authed')({
+  beforeLoad: async () => {
+    const session = await getSession()  // createServerFn that reads the cookie
+    if (!session) {
       throw redirect({ to: '/login' })
     }
+    return { session }  // available in the context of child routes
   },
+  component: () => <Outlet />,
 })
 ```
+**Warning**: an `(authed)/` folder can NOT carry a `beforeLoad` (route group = organization only). The `_` prefix is required.
 
 ### TanStack Start - Option B: Server fn middleware
 ```ts
-import { createMiddleware } from '@tanstack/react-start'
+import { createMiddleware, createServerFn } from '@tanstack/react-start'
 
-const authMiddleware = createMiddleware().server(async ({ next }) => {
+// type: 'function' for a server function middleware (without type -> request middleware)
+const authMiddleware = createMiddleware({ type: 'function' }).server(async ({ next }) => {
   const session = await getSession()
   if (!session) throw new Error('Unauthorized')
   return next({ context: { session } })
@@ -448,23 +477,30 @@ import { defineConfig } from 'vite'
 import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import { nitro } from 'nitro/vite'
 
 export default defineConfig({
   server: {
     port: 3000,  // preserve Next.js dev port
+    allowedHosts: ['<project>.dev.example.com'],  // if exposed via a local reverse proxy
   },
   resolve: {
-    tsconfigPaths: true,  // required for @/* alias inherited from Next.js
+    tsconfigPaths: true,  // required for @/* alias inherited from Next.js (native in Vite 8)
   },
   plugins: [
     tanstackStart({ srcDirectory: 'src' }),  // routesDirectory: 'src/routes' by default
     react(),  // MANDATORY: AFTER tanstackStart()
     tailwindcss(),
+    nitro(),  // MANDATORY: generates .output/server/index.mjs (node-server preset by default)
   ],
 })
 ```
 
-**Note**: the migration moves `src/app` -> `src/routes` (TanStack Start default) via `git mv` in Phase 1, so no need to override `routesDirectory`.
+**Notes**:
+- The migration moves `src/app` -> `src/routes` (TanStack Start default) via `git mv` in Phase 1, so no need to override `routesDirectory`.
+- Without `nitro()`, `vite build` outputs to `dist/` and the `start` script fails.
+- Deps that crash once bundled as ESM (`__dirname is not defined`): `nitro({ traceDeps: ['<pkg>*'] })`.
+- VPS deployment (default target): `node-server` preset (Nitro default, nothing to configure). Do NOT set `preset: 'vercel'`. See §21.
 
 ## 17. router.tsx
 
@@ -473,17 +509,19 @@ export default defineConfig({
 import { createRouter } from '@tanstack/react-router'
 import { routeTree } from './routeTree.gen'
 
-export function createAppRouter() {
+// The name `getRouter` is REQUIRED: it is the export TanStack Start imports.
+export function getRouter() {
   return createRouter({
     routeTree,
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,
+    scrollRestoration: true,
   })
 }
 
 declare module '@tanstack/react-router' {
   interface Register {
-    router: ReturnType<typeof createAppRouter>
+    router: ReturnType<typeof getRouter>
   }
 }
 ```
@@ -512,3 +550,190 @@ declare module '@tanstack/react-router' {
   }
 }
 ```
+
+`.gitignore`: add `.output/`, `dist/`, `.tanstack/` (and remove `.next/`). Also add `src/routeTree.gen.ts` (regenerated by `vite dev`/`vite build`; on a clean clone, run a build before `tsc`).
+
+## 19. Environment variables
+
+| Next.js | TanStack Start |
+|---|---|
+| `process.env.NEXT_PUBLIC_API_URL` (client) | `import.meta.env.VITE_PUBLIC_API_URL` |
+| `NEXT_PUBLIC_API_URL=...` in `.env*` | `VITE_PUBLIC_API_URL=...` |
+| `process.env.DATABASE_URL` (Server Component) | `process.env.DATABASE_URL` inside a `createServerFn` / `server.handlers` only |
+
+- Vite only exposes `VITE_`-prefixed variables to the client: `VITE_PUBLIC_*` keeps the "public" readability.
+- A server variable read outside `createServerFn` is also evaluated client-side -> `undefined` + potential leak if you prefix it `VITE_`.
+- **Also rename in the VPS `.env`** before deployment: the number 1 cause of broken prod after migration. `VITE_*` variables are inlined AT BUILD: they must be visible during `docker build` (`.env` copied into the context, or `ARG`), not only via `env_file` at runtime.
+
+## 20. next.config -> Nitro routeRules
+
+### Next.js
+```js
+// next.config.js
+module.exports = {
+  async headers() {
+    return [{ source: '/:path*', headers: [{ key: 'X-Frame-Options', value: 'DENY' }] }]
+  },
+  async redirects() {
+    return [{ source: '/fr/:path*', destination: '/:path*', permanent: true }]
+  },
+}
+```
+
+### TanStack Start
+```ts
+// vite.config.ts
+nitro({
+  routeRules: {
+    '/**': { headers: { 'X-Frame-Options': 'DENY' } },
+    '/fr/**': { redirect: { to: '/**', status: 308 } },
+  },
+})
+```
+Internal rewrites (`/a` served by `/b`) have no direct equivalent: rename the route or use a `server.handlers` that delegates. Log in `MIGRATION_NOTES.md`.
+
+## 21. Deployment: Vercel -> VPS (Docker + Traefik)
+
+Default target: GitHub push, then `./deploy/deployer.sh` run ON the VPS (pull, image build, container replacement). If `LOCAL.md` names a model project, reuse its files.
+
+| Vercel | VPS |
+|---|---|
+| Automatic build on push | `deploy/deployer.sh` on the server (pull + `docker compose up -d --build`) |
+| Dashboard env vars | `.env` at the root of the server clone (chmod 600, never committed) |
+| `vercel.json` crons | VPS cron (`curl` on the route + secret) or dedicated script |
+| `vercel.json` headers/redirects | `nitro({ routeRules })` or Traefik middleware (`deploy/traefik-<project>.yml`) |
+| Vercel domain + TLS | Reverse proxy route (Traefik, Caddy...) + Let's Encrypt certificate |
+| `@vercel/analytics`, `@vercel/og`... | To be removed |
+
+### Dockerfile
+```dockerfile
+FROM node:24-slim AS build
+WORKDIR /app
+COPY --from=oven/bun:1.3.8-slim /usr/local/bin/bun /usr/local/bin/bun
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+COPY . .
+# MANDATORY: otherwise dev JSX runtime -> all SSR pages return 500
+ENV NODE_ENV=production
+RUN bun run build
+
+FROM node:24-slim AS runtime
+WORKDIR /app
+ENV NODE_ENV=production PORT=3000 TZ=UTC
+COPY --from=build /app/.output ./.output
+USER node
+EXPOSE 3000
+CMD ["node", ".output/server/index.mjs"]
+```
+
+### docker-compose.yml
+```yaml
+name: <projet>
+
+services:
+  web:
+    build: { context: ., dockerfile: Dockerfile }
+    restart: unless-stopped
+    env_file: .env
+    environment: { NODE_ENV: production, PORT: 3000 }
+    healthcheck:
+      test: ['CMD-SHELL', "node -e \"fetch('http://localhost:3000/').then(r=>process.exit(r.status<500?0:1)).catch(()=>process.exit(1))\""]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+    networks: [proxy]   # reverse proxy external network (+ database network if shared)
+
+networks:
+  proxy:
+    external: true   # created by the reverse proxy stack: never create or delete it here
+```
+
+No published port: the reverse proxy reaches the container by its name on the `proxy` network (adapt to the real name, see `LOCAL.md`).
+
+### Server-side to-do (list in MIGRATION_NOTES.md, the skill does not run them)
+1. Clone the repo on the VPS, create `.env` (chmod 600) with the renamed variables.
+2. Declare the route in the reverse proxy (e.g. merge `deploy/traefik-<project>.yml` into the Traefik dynamic config).
+3. Point the domain DNS to the VPS.
+4. Recreate the crons from the old `vercel.json`.
+5. First `./deploy/deployer.sh main`.
+
+## 22. Next 15/16: proxy.ts, instrumentation, next/dynamic, next/og, metadata files
+
+### `proxy.ts` (Next 16) / `middleware.ts`
+Since Next 16, `middleware.ts` is called `proxy.ts` (same role). Split its logic:
+- redirect / auth guard -> `beforeLoad` of the root or of an `_xxx` layout (§14 option A);
+- static headers -> `nitro({ routeRules })` (§20);
+- per-request logic (logs, custom 404, rewriting) -> global request middleware:
+```ts
+// src/start.ts  (optional entry file, auto-detected)
+import { createMiddleware, createStart } from '@tanstack/react-start'
+
+const requestLogger = createMiddleware().server(async ({ request, next }) => {
+  const res = await next()
+  return res
+})
+
+export const startInstance = createStart(() => ({
+  requestMiddleware: [requestLogger],
+}))
+```
+**Pitfall**: a `proxy.ts` that does `fetch('http://127.0.0.1:PORT/sitemap.xml')` to know the valid routes -> directly call the function that builds the sitemap (no HTTP round trip to itself).
+
+### `instrumentation-client.ts` / `instrumentation.ts`
+| Next.js | TanStack Start |
+|---|---|
+| `instrumentation-client.ts` (runs on client load) | `import './instrumentation-client'` in a client entry `src/client.tsx`, or in a `useEffect` of the root component |
+| `instrumentation.ts` -> `register()` | call from the server entry `src/server.ts` or a request middleware (`src/start.ts`) |
+
+The `src/start.ts`, `src/client.tsx` and `src/server.ts` entries are optional: TanStack Start detects them if they exist.
+
+### `next/dynamic`
+```tsx
+// Next.js
+const Chart = dynamic(() => import('./chart'))
+const Map = dynamic(() => import('./map'), { ssr: false })
+
+// TanStack Start
+import { lazy, Suspense } from 'react'
+import { ClientOnly } from '@tanstack/react-router'
+const Chart = lazy(() => import('./chart'))
+const Map = lazy(() => import('./map'))
+
+<Suspense fallback={null}><Chart /></Suspense>
+<ClientOnly fallback={null}><Suspense fallback={null}><Map /></Suspense></ClientOnly>
+```
+`lazy` requires a `default` export: otherwise `lazy(() => import('./x').then(m => ({ default: m.X })))`.
+
+### `next/og` (`ImageResponse`)
+`next/og` relies on `satori` (JSX -> SVG) + `resvg` (SVG -> PNG). Equivalent:
+```ts
+// src/routes/og[.]png.tsx  (.tsx because JSX)
+import { createFileRoute } from '@tanstack/react-router'
+import satori from 'satori'
+import { Resvg } from '@resvg/resvg-js'
+
+export const Route = createFileRoute('/og.png')({
+  server: {
+    handlers: {
+      GET: async () => {
+        const svg = await satori(<div style={{ display: 'flex' }}>...</div>, { width: 1200, height: 630, fonts: [/* load a .ttf */] })
+        const png = new Resvg(svg).render().asPng()
+        return new Response(png, { headers: { 'Content-Type': 'image/png' } })
+      },
+    },
+  },
+})
+```
+`satori` bundles no font: provide one explicitly. If the image is fixed, generate it once and put it in `public/`.
+
+### Metadata files
+| Next.js | TanStack Start |
+|---|---|
+| `app/sitemap.ts` | `src/routes/sitemap[.]xml.ts` -> `GET` returns the XML (`Content-Type: application/xml`) |
+| `app/robots.ts` | `src/routes/robots[.]txt.ts` -> `text/plain` |
+| `app/manifest.ts` | `src/routes/manifest[.]webmanifest.ts` -> `application/manifest+json` |
+| `opengraph-image.tsx`, `icon.tsx` | static in `public/` or `satori` route; declare in `head()` |
+| `generateStaticParams` | remove (SSR); SSG wanted -> `tanstackStart({ prerender: { enabled: true } })` |
+| `generateMetadata` | `head: ({ loaderData }) => ({ meta: [...] })` |
+| `import type { Metadata } from 'next'` | remove along with the `metadata` object (replaced by `head()`) |
