@@ -9,10 +9,12 @@ allowed-tools:
   - Read
   - WebSearch
   - WebFetch
+  - mcp__duckduckgo__search
+  - mcp__duckduckgo__fetch_content
+  - mcp__tavily__tavily_search
+  - mcp__tavily__tavily_extract
   - AskUserQuestion
   - Write
-  - mcp__pubmed__search_pubmed
-  - mcp__pubmed__get_paper_fulltext
   - mcp__paper-search__search_pubmed
   - mcp__paper-search__search_arxiv
   - mcp__paper-search__search_google_scholar
@@ -40,6 +42,30 @@ Copier et suivre cette checklist :
 - [ ] Phase SYNTHESE : rapport genere
 ```
 
+## Outils de recherche (cascade, a respecter aussi par les sous-agents)
+
+**Moteurs web** — ne passer au niveau suivant que si le precedent ne donne rien d'exploitable, et **ne jamais lancer deux moteurs sur la meme requete** :
+1. `WebSearch` — defaut. Index surtout anglophone/US.
+2. `mcp__duckduckgo__search` — des que la requete vise des sources **FR/EU** (`region="fr-fr"` : gouv.fr, ANSES, AFP Factuel, Les Decodeurs...) ou si (1) ne trouve rien.
+3. `mcp__tavily__tavily_search` — quota payant limite : seulement pour un point a fort enjeu ou (1) et (2) echouent.
+
+**Lire une page** : `WebFetch` ; si vide, tronquee ou bloquee (anti-bot, JS) -> `WebFetch` sur `https://r.jina.ai/<url>`, ou `mcp__duckduckgo__fetch_content`.
+
+**Bases scientifiques** : MCP `paper-search` s'il est disponible (PubMed, arXiv, bioRxiv, medRxiv, Google Scholar). Sinon, APIs publiques sans cle via `curl` :
+```bash
+# PubMed (NCBI E-utilities) : IDs des meta-analyses / revues systematiques, puis resumes
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=20&term=$(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))' "SUJET AND (meta-analysis[pt] OR systematic review[pt])")"
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=PMID1,PMID2"
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=PMID1"
+
+# Europe PMC : recherche + resumes + texte integral open access
+curl -s "https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=20&resultType=core&query=$(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))' "SUJET")"
+
+# Retractation : un PMID donne est-il retracte ? (count > 0 = retracte)
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&term=PMID%5Buid%5D%20AND%20retracted%20publication%5Bpt%5D"
+```
+Semantic Scholar (`api.semanticscholar.org/graph/v1/paper/search`) renvoie souvent HTTP 429 sans cle : best-effort pour les citations, ne pas en dependre. Toujours borner la sortie (`| head -c 4000` ou `python3 -m json.tool | head -80`).
+
 ## 1. Recuperer l'affirmation
 
 - Si `$ARGUMENTS` est fourni, l'utiliser comme affirmation a verifier.
@@ -48,11 +74,11 @@ Copier et suivre cette checklist :
 
 ## 2. Phase ORIENTATION — 3 recherches paralleles
 
-Lancer les 3 recherches **en parallele via l'outil Agent** (une par sous-agent) :
+Lancer les 3 recherches **en parallele via l'outil Agent** (une par sous-agent). Copier dans le brief de chaque sous-agent la section "Outils de recherche" ci-dessus.
 
 **Agent A — Meta-analyses et revues systematiques**
 - WebSearch: `"[sujet] systematic review meta-analysis site:pubmed.ncbi.nlm.nih.gov OR site:cochranelibrary.com"`
-- Si MCP pubmed/paper-search disponible : chercher avec filtre "meta-analysis" ou "systematic review"
+- MCP `paper-search` (`search_pubmed`) s'il est disponible, sinon API PubMed avec le filtre `(meta-analysis[pt] OR systematic review[pt])` (section "Outils de recherche")
 
 **Agent B — Risques et effets negatifs**
 - WebSearch: `"[sujet] risks side effects adverse scientific evidence"`
@@ -64,7 +90,9 @@ Lancer les 3 recherches **en parallele via l'outil Agent** (une par sous-agent) 
 
 Fetcher les meilleures sources trouvees, en privilegiant les sources fiables listees dans [TRUSTED_SOURCES.md](TRUSTED_SOURCES.md).
 
-Si MCP paper-search disponible : rechercher sur Semantic Scholar / Google Scholar pour les citations et l'impact.
+Citations et impact : `paper-search` (`search_google_scholar`) s'il est disponible ; Europe PMC donne `citedByCount` ; Semantic Scholar en best-effort.
+
+Positions officielles francaises/europeennes (ANSES, HAS, EFSA, Sante publique France) : `mcp__duckduckgo__search` avec `region="fr-fr"`.
 
 ## 4. Phase VALIDATION — Verification croisee
 
@@ -73,7 +101,7 @@ Pour les 3-5 etudes cles identifiees :
 - Type d'etude (RCT, observationnelle, animale, in vitro)
 - Financement (industrie = biais potentiel)
 - Replication des resultats
-- Verifier via WebSearch si retractees (Retraction Watch)
+- Verifier si retractees : requete PubMed `PMID[uid] AND retracted publication[pt]` (section "Outils de recherche"), puis WebSearch Retraction Watch si doute
 
 ## 5. Phase AUTO-VERIFICATION — Checklist qualite
 
@@ -103,4 +131,5 @@ Le rapport final est toujours en francais.
 - **Privilegier les meta-analyses** sur les etudes isolees
 - **Mentionner les limites** : taille echantillon, duree, population etudiee
 - **Langue des recherches** : anglais pour les bases scientifiques, francais pour ANSES/EFSA
-- **Graceful degradation** : si un outil MCP ou une base n'est pas disponible, continuer avec les autres sources
+- **Graceful degradation** : si un outil MCP ou une base n'est pas disponible, utiliser les APIs publiques (PubMed, Europe PMC) et le signaler dans le rapport
+- **Cascade de recherche** : respecter l'ordre WebSearch -> duckduckgo -> tavily, jamais deux moteurs sur la meme requete

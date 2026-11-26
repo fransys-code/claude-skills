@@ -10,7 +10,8 @@ Typical refactor cases. Consult to calibrate style and aggressiveness of deletio
 ---
 name: data-pipeline architecture
 description: Structure and catalog of the data-pipeline skill
-type: project
+metadata:
+  type: project
 ---
 # data-pipeline — extension 2026-04-15
 
@@ -40,9 +41,10 @@ ETL skill with 4 support files:
 
 ```markdown
 ---
-name: data-pipeline skill
+name: data-pipeline-skill
 description: ETL skill to orchestrate multi-source ingestions with runtime validation. Covers Postgres, BigQuery, S3, Snowflake.
-type: project
+metadata:
+  type: project
 ---
 
 ETL orchestration skill with strong runtime validation, aligned to 2026 best practices.
@@ -129,6 +131,7 @@ name: release-checklist skill architecture
 description: Architecture of the release-checklist skill (refactored 2026-04-14)
 type: project
 originSessionId: 00000000-0000-0000-0000-000000000000
+tags: [skill, sre]
 ---
 Pre-deploy validation skill for backend services.
 Root repo: `~/projects/internal-platform/`
@@ -152,7 +155,7 @@ Key rules:
 ```
 
 ### Problems
-- Frontmatter contains `originSessionId` (non-standard)
+- Old-format frontmatter: `type` and `originSessionId` at the root, non-standard `tags`
 - `description` redundant (info in `Why`)
 - "Architecture" section entirely derivable from `ls` of the skill folder
 - "Key rules": real value (non-derivable operational rules, imposed by SRE) — to keep
@@ -161,9 +164,11 @@ Key rules:
 
 ```markdown
 ---
-name: release-checklist skill
+name: release-checklist-skill
 description: Pre-deploy validation skill for backend services. Blocks risky deploys and enforces mandatory SRE checks.
-type: project
+metadata:
+  type: project
+  originSessionId: 00000000-0000-0000-0000-000000000000
 ---
 
 Pre-deploy skill for internal backend services. Root repo: `~/projects/internal-platform/`.
@@ -183,7 +188,8 @@ Pre-deploy skill for internal backend services. Root repo: `~/projects/internal-
 - Operational `Key rules` deserve their own named section: they are non-derivable constraints
 - Architecture of support files has no place: `ls` provides it
 - Short but specific description: "skill for X" rather than "Architecture of X"
-- Remove `originSessionId` (non-standard, not useful)
+- Migrate `type` and `originSessionId` under `metadata` (never delete a field written by the harness); remove `tags` (invented)
+- `name` in kebab-case: it is the target of `[[release-checklist-skill]]` links; update the links that pointed to the old name
 
 ---
 
@@ -196,5 +202,6 @@ Pre-deploy skill for internal backend services. Root repo: `~/projects/internal-
 | Memory = CLAUDE.md duplicate | Global rules already in CLAUDE.md |
 | `project` memory without Why/How | Facts without motivation or application context |
 | MEMORY.md = inline content | Multi-paragraph sections instead of pointers |
-| Exotic frontmatter | `originSessionId`, `tags`, `priority` non-standard |
+| Old or exotic frontmatter | root-level `type` (old format), invented `tags`, `priority` |
+| Orphan `[[name]]` link after a merge | Points to a renamed/merged memory instead of the target |
 | Relative dates | "recently", "last week", "2 days ago" |

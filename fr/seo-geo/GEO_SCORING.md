@@ -13,13 +13,14 @@ Le scoring GEO evalue le potentiel de citation d'un contenu par les moteurs de r
 | Element | Points |
 |---------|--------|
 | Informations d'auteur completes | +15 |
-| Qualifications et experience mentionnees | +15 |
+| Qualifications et experience mentionnees | +10 |
 | Sources de citation claires et nombreuses | +15 |
 | Dates de publication et modification | +10 |
 | Affiliations organisationnelles | +10 |
 | Entity linking (sameAs vers profils externes) | +10 |
 | Absence d'erreurs factuelles | +15 |
-| Divulgation des conflits d'interet | +10 |
+| Mentions authentiques de la marque hors site (presse, YouTube, forums) | +10 |
+| Divulgation des conflits d'interet | +5 |
 
 **Score cible :** 70+
 
@@ -46,8 +47,8 @@ Le scoring GEO evalue le potentiel de citation d'un contenu par les moteurs de r
 | Element | Points |
 |---------|--------|
 | Resume/TL;DR en debut d'article | +15 |
-| Section FAQ | +15 |
-| Densite conceptuelle appropriee | +15 |
+| Section FAQ visible (questions reelles des utilisateurs) | +15 |
+| Densite conceptuelle et couverture des sous-questions connexes (fan-out) | +15 |
 | Headings formules comme des questions | +10 |
 | Unites semantiques auto-suffisantes (100-300 mots) | +10 |
 | Transitions logiques entre sections | +10 |
@@ -68,7 +69,7 @@ Le scoring GEO evalue le potentiel de citation d'un contenu par les moteurs de r
 | Completude de la couverture du sujet | +20 |
 | Statistiques actualisees avec sources | +15 |
 | References a des etudes/donnees recentes | +15 |
-| Journal des modifications documente (dateModified) | +10 |
+| dateModified exact, modifie uniquement apres mise a jour substantielle | +10 |
 
 **Score cible :** 80+
 
@@ -81,7 +82,7 @@ Le scoring GEO evalue le potentiel de citation d'un contenu par les moteurs de r
 | Nombre de snippets potentiellement extractibles | +20 |
 | Utilite pratique et actionabilite | +20 |
 | Exemples concrets et etudes de cas | +15 |
-| Donnees uniques et originales (recherche, benchmarks) | +15 |
+| Donnees uniques et originales, contenu non-commodity (recherche, benchmarks, experience de premiere main) | +15 |
 | Outils et ressources fournis | +15 |
 | Contraintes et limites documentees | +10 |
 | Claims verifiables et attribuables | +5 |
@@ -94,14 +95,17 @@ Le scoring GEO evalue le potentiel de citation d'un contenu par les moteurs de r
 
 | Element | Points |
 |---------|--------|
-| Schema.org Article present et valide | +25 |
-| Schema FAQ si applicable | +15 |
-| BreadcrumbList | +10 |
-| Metadonnees OpenGraph completes | +10 |
+| Robots de recherche IA non bloques (robots.txt, CDN/WAF) | +20 |
+| Page indexable et eligible au snippet (pas de noindex/nosnippet/max-snippet involontaire) | +15 |
+| Schema.org Article (+ Organization/Person) valide et coherent avec le texte visible | +20 |
+| Contenu principal present dans le HTML serveur | +10 |
 | Balises H1-H6 semantiquement correctes | +10 |
 | Title et description optimaux | +10 |
-| Attributs alt sur images | +10 |
-| Crawlers IA non bloques | +10 |
+| BreadcrumbList | +5 |
+| Metadonnees OpenGraph completes | +5 |
+| Attributs alt sur images | +5 |
+
+> Google n'exige aucun balisage special pour ses fonctions IA et n'affiche plus de rich results FAQ depuis le 7 mai 2026 : le balisage FAQPage n'est donc plus score. Les donnees structurees restent utiles si elles correspondent au contenu visible.
 
 **Score cible :** 75+
 
@@ -192,6 +196,18 @@ Chaque moteur IA a des priorites differentes :
 | Citations | 10% |
 | Technique | 20% (+10%) |
 
+### Google AI Mode
+| Dimension | Poids |
+|-----------|-------|
+| Autorite | 25% (+5%) |
+| Entites | 20% |
+| Structure | 15% (-5%) |
+| Donnees | 20% |
+| Citations | 10% |
+| Technique | 10% |
+
+> AI Mode utilise le query fan-out pour les requetes complexes et montre les correlations les plus fortes avec les signaux de marque (Ahrefs, 75K marques) : l'autorite et la couverture des sous-questions priment.
+
 ---
 
 ## KPIs mesurables
@@ -200,11 +216,13 @@ Au-dela du scoring interne, les KPIs GEO a suivre en production :
 
 | KPI | Description | Outils |
 |-----|-------------|--------|
-| **AI Citation Share** | Frequence a laquelle la marque est citee dans les reponses IA | SE Ranking, Otterly AI |
+| **AI Citation Share** | Frequence a laquelle la marque est citee dans les reponses IA | Bing Webmaster Tools (Citation Share, Copilot/Bing), SE Ranking, Otterly AI, Ahrefs Brand Radar |
 | **Citation Sentiment** | Ton (positif/neutre/negatif) des mentions dans les reponses IA | Peec AI, monitoring manuel |
-| **Zero-Click Displacement** | Trafic gagne ou perdu via les formats de reponse IA | Google Search Console (AI Overview data) |
+| **Impressions IA Google** | Impressions et pages affichees dans AI Overviews / AI Mode (pas de clics ni de requetes) | Google Search Console (rapport Generative AI performance) |
+| **Citations Copilot** | Citations, pages citees et requetes de grounding dans Copilot et les resumes IA de Bing | Bing Webmaster Tools (AI Performance) |
+| **Trafic referent IA** | Visites issues des assistants IA (ChatGPT ajoute `utm_source=chatgpt.com`) | Google Analytics ou equivalent |
 | **SERP Feature Presence** | Presence dans Featured Snippets, AI Overviews, Knowledge Panels | Semrush, Ahrefs |
-| **Brand Mention Frequency** | Mentions de marque dans les sites tiers cites par les IA | SE Ranking |
+| **Brand Mention Frequency** | Mentions de marque dans les sites tiers cites par les IA | SE Ranking, Ahrefs Brand Radar |
 
 ---
 
@@ -215,9 +233,9 @@ Au-dela du scoring interne, les KPIs GEO a suivre en production :
 | Action | Impact total estime |
 |--------|---------------------|
 | Ajouter auteur Schema + sameAs | +18 |
-| Ajouter FAQ Schema (si eligible) | +20 |
+| Ajouter une section FAQ visible | +15 |
 | Ajouter TL;DR en debut d'article | +11 |
-| Mettre a jour dates (dateModified) | +13 |
+| Actualiser le contenu puis dateModified | +13 |
 | Ajouter sources avec liens | +17 |
 
 ### Actions prioritaires (impact +10-20 points)
@@ -240,5 +258,5 @@ Au-dela du scoring interne, les KPIs GEO a suivre en production :
 | Articles de blog | 75+ | Structure, Citations, Entites |
 | Pages produit | 70+ | Technique, Donnees |
 | Guides complets | 80+ | Autorite, Entites, Donnees |
-| Pages FAQ | 75+ | Technique, Structure |
+| Pages FAQ | 75+ | Structure, Donnees |
 | Contenu d'actualite | 72+ | Donnees, Autorite, Fraicheur |

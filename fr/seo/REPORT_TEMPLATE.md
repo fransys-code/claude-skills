@@ -95,11 +95,11 @@ Technologie : [Next.js App Router / Pages Router / Autre]
 
 ### 3. Qualite du contenu : [XX]/22
 - Structure des titres : [X/5]
-- Longueur du contenu : [X/5] — Moyenne : [XXX] mots
-- Information Gain : [X/4]
+- Couverture du sujet : [X/5] — Moyenne indicative : [XXX] mots
+- Contenu non-commodity : [X/4]
 - Qualite des liens : [X/3]
 - Multimedia : [X/3]
-- Extractibilite IA : [X/2]
+- Lisibilite structurelle : [X/2]
 
 ### 4. Autorite E-E-A-T : [XX]/18
 - Experience : [X/6]
@@ -120,10 +120,11 @@ Technologie : [Next.js App Router / Pages Router / Autre]
 - HTTPS : [X/1]
 
 ### 7. Visibilite IA : [XX]/9
-- Crawlers IA : [X/3]
-- llms.txt : [X/2]
-- Contenu extractible : [X/2]
+- Crawlers de recherche accessibles : [X/3]
+- Eligibilite fonctionnalites IA Google : [X/2]
+- Contenu exploitable : [X/2]
 - Entity linking : [X/2]
+- Non note : llms.txt [Present/Absent], crawlers d'entrainement [Autorises/Bloques — choix delibere ?]
 
 ---
 

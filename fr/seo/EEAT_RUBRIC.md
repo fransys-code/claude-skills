@@ -17,6 +17,7 @@ Evaluation structuree de l'Experience, Expertise, Authoritativeness et Trustwort
 - Inclusion de details concrets de projets anterieurs
 - Cas d'etude ou exemples tires de l'experience reelle
 - Description claire du role et des responsabilites
+- Contenu « non-commodity » : apporte ce qu'un resume de l'existant ou un modele IA ne pourrait pas produire
 
 ---
 
@@ -72,6 +73,9 @@ Evaluation structuree de l'Experience, Expertise, Authoritativeness et Trustwort
 - Auteur clairement identifie avec contact
 - Divulgations explicites des affiliations
 - Date de publication/mise a jour visible
+- Contenu genere par IA relu et verifie avant publication (y compris title, meta description, donnees structurees, alt text)
+- Contexte donne au lecteur sur la facon dont le contenu a ete produit si l'automatisation est importante
+- Avis clients authentiques (pas d'avis faux ou incites non divulgues)
 
 ---
 
@@ -86,6 +90,18 @@ Evaluation structuree de l'Experience, Expertise, Authoritativeness et Trustwort
 | 14-17 | Acceptable | Contenu publie mais avec reserves |
 | 10-13 | Faible | Ameliorations importantes recommandees |
 | 0-9 | Tres faible | Revision majeure necessaire |
+
+**Passage au score du rapport (/18)** : cette grille (/25) sert a l'analyse detaillee. Le rapport (`/seo` et `--mode eeat`) utilise la ponderation de `SCORING_GRID.md` section 4 (Experience 6 + Expertise 5 + Autorite 4 + Fiabilite 3 = 18) : noter chaque pilier sur 25 ici, puis le convertir `round(note25 x poids / 25)` (ex. Experience 20/25 -> round(20 x 6 / 25) = 5/6).
+
+---
+
+## Contenu genere par IA
+
+Les Quality Rater Guidelines (citees par la documentation Google sur le contenu IA, mise a jour en octobre 2026) classent au plus bas :
+- **Section 4.6.5** : abus de contenu a grande echelle (« scaled content abuse »), y compris pages generees en masse sans valeur ajoutee
+- **Section 4.6.6** : contenu principal cree avec peu ou pas d'effort, d'originalite ou de valeur ajoutee
+
+L'usage de l'IA n'est pas penalise en soi : penaliser l'absence de verification, de valeur ajoutee et d'experience. Ces guidelines servent a evaluer les systemes de classement, ce n'est pas un guide de classement.
 
 ---
 

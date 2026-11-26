@@ -12,7 +12,7 @@ Modele utilise par la skill seo-geo pour les rapports de visibilite en recherche
 **Date :** [DATE]
 **Contenu analyse :** [CHEMIN ou URL]
 **Type :** [Audit | Comparatif]
-**Moteurs cibles :** [ChatGPT, Claude, Gemini, Perplexity, Copilot, AI Overviews]
+**Moteurs cibles :** [ChatGPT, Claude, Gemini, Perplexity, Copilot, AI Overviews, AI Mode]
 
 ---
 
@@ -31,12 +31,17 @@ Modele utilise par la skill seo-geo pour les rapports de visibilite en recherche
 
 | Verification | Statut |
 |-------------|--------|
-| GPTBot accessible | [OK / BLOQUE] |
-| ClaudeBot accessible | [OK / BLOQUE] |
+| OAI-SearchBot accessible (ChatGPT search) | [OK / BLOQUE] |
+| Claude-SearchBot / Claude-User accessibles | [OK / BLOQUE] |
 | PerplexityBot accessible | [OK / BLOQUE] |
-| Google-Extended accessible | [OK / BLOQUE] |
-| Cloudflare/WAF | [OK / BLOQUE / Non detecte] |
-| llms.txt present | [OK / Absent] |
+| Googlebot accessible (AI Overviews, AI Mode) | [OK / BLOQUE] |
+| Bingbot accessible (Copilot) | [OK / BLOQUE] |
+| Robots d'entrainement (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended) | [Autorises / Bloques — choix editorial, non penalisant] |
+| Controle IA generative Search Console | [Site inclus / Exclu / Non verifiable] |
+| nosnippet / max-snippet / data-nosnippet | [Aucun / Volontaire / Involontaire] |
+| Preferences Microsoft AI Training / AI Grounding | [Allow (defaut) / DisallowExtended / Disallow] |
+| Cloudflare/WAF (blocage Training/Agent, Bot Fight Mode) | [OK / BLOQUE / Non detecte] |
+| llms.txt | [Present / Absent] (informatif, non score) |
 | Rendu HTML serveur | [OK / SPA client-only] |
 
 ---
@@ -82,6 +87,7 @@ Modele utilise par la skill seo-geo pour les rapports de visibilite en recherche
 | Perplexity | [XX] | [Dimension] | [Dimension] |
 | Copilot | [XX] | [Dimension] | [Dimension] |
 | AI Overviews | [XX] | [Dimension] | [Dimension] |
+| AI Mode | [XX] | [Dimension] | [Dimension] |
 
 **Moteur le plus fort :** [Moteur] ([XX]/100)
 **Moteur avec le plus de potentiel :** [Moteur] ([XX]/100)
@@ -127,9 +133,11 @@ Modele utilise par la skill seo-geo pour les rapports de visibilite en recherche
 
 | KPI | Valeur actuelle | Cible | Outil de suivi |
 |-----|----------------|-------|----------------|
-| AI Citation Share | [A mesurer] | [Cible] | SE Ranking / Otterly AI |
+| AI Citation Share | [A mesurer] | [Cible] | Bing Webmaster Tools / SE Ranking / Otterly AI |
 | Citation Sentiment | [A mesurer] | Positif | Peec AI |
-| Zero-Click Displacement | [A mesurer] | [Cible] | Google Search Console |
+| Impressions IA Google | [A mesurer] | [Cible] | Search Console (Generative AI performance) |
+| Citations Copilot | [A mesurer] | [Cible] | Bing Webmaster Tools (AI Performance) |
+| Trafic referent IA | [A mesurer] | [Cible] | Analytics (`utm_source=chatgpt.com`, referents IA) |
 ```
 
 ---

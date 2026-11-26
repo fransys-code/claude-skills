@@ -12,7 +12,7 @@ Template used by the seo-geo skill for AI search visibility reports.
 **Date:** [DATE]
 **Content Analyzed:** [PATH or URL]
 **Type:** [Audit | Comparative]
-**Target Engines:** [ChatGPT, Claude, Gemini, Perplexity, Copilot, AI Overviews]
+**Target Engines:** [ChatGPT, Claude, Gemini, Perplexity, Copilot, AI Overviews, AI Mode]
 
 ---
 
@@ -31,12 +31,17 @@ Template used by the seo-geo skill for AI search visibility reports.
 
 | Verification | Status |
 |-------------|--------|
-| GPTBot accessible | [OK / BLOCKED] |
-| ClaudeBot accessible | [OK / BLOCKED] |
+| OAI-SearchBot accessible (ChatGPT search) | [OK / BLOCKED] |
+| Claude-SearchBot / Claude-User accessible | [OK / BLOCKED] |
 | PerplexityBot accessible | [OK / BLOCKED] |
-| Google-Extended accessible | [OK / BLOCKED] |
-| Cloudflare/WAF | [OK / BLOCKED / Not detected] |
-| llms.txt present | [OK / Absent] |
+| Googlebot accessible (AI Overviews, AI Mode) | [OK / BLOCKED] |
+| Bingbot accessible (Copilot) | [OK / BLOCKED] |
+| Training robots (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended) | [Allowed / Blocked — editorial choice, no penalty] |
+| Search Console generative AI control | [Site included / Excluded / Not verifiable] |
+| nosnippet / max-snippet / data-nosnippet | [None / Intentional / Accidental] |
+| Microsoft AI Training / AI Grounding preferences | [Allow (default) / DisallowExtended / Disallow] |
+| Cloudflare/WAF (Training/Agent blocking, Bot Fight Mode) | [OK / BLOCKED / Not detected] |
+| llms.txt | [Present / Absent] (informational, not scored) |
 | Server-side HTML rendering | [OK / Client-only SPA] |
 
 ---
@@ -82,6 +87,7 @@ Template used by the seo-geo skill for AI search visibility reports.
 | Perplexity | [XX] | [Dimension] | [Dimension] |
 | Copilot | [XX] | [Dimension] | [Dimension] |
 | AI Overviews | [XX] | [Dimension] | [Dimension] |
+| AI Mode | [XX] | [Dimension] | [Dimension] |
 
 **Strongest Engine:** [Engine] ([XX]/100)
 **Engine with Most Potential:** [Engine] ([XX]/100)
@@ -127,9 +133,11 @@ Template used by the seo-geo skill for AI search visibility reports.
 
 | KPI | Current Value | Target | Tracking Tool |
 |-----|----------------|--------|----------------|
-| AI Citation Share | [To measure] | [Target] | SE Ranking / Otterly AI |
+| AI Citation Share | [To measure] | [Target] | Bing Webmaster Tools / SE Ranking / Otterly AI |
 | Citation Sentiment | [To measure] | Positive | Peec AI |
-| Zero-Click Displacement | [To measure] | [Target] | Google Search Console |
+| Google AI Impressions | [To measure] | [Target] | Search Console (Generative AI performance) |
+| Copilot Citations | [To measure] | [Target] | Bing Webmaster Tools (AI Performance) |
+| AI Referral Traffic | [To measure] | [Target] | Analytics (`utm_source=chatgpt.com`, AI referrers) |
 ```
 
 ---

@@ -68,13 +68,14 @@ Noter :
 
 Pour chaque fichier (autre que MEMORY.md), verifier contre `BEST_PRACTICES.md` :
 
-1. Frontmatter present et complet (`name`, `description`, `type`)
-2. `type` dans {user, feedback, project, reference}
+1. Frontmatter present et complet (`name` en kebab-case, `description`, `metadata.type`). `type:` a la racine = ancien format a migrer sous `metadata`. Ne jamais signaler comme violation les champs du harness sous `metadata` (`node_type`, `originSessionId`).
+2. `metadata.type` dans {user, feedback, project, reference}
 3. Si type=feedback ou type=project : lignes `**Why:**` et `**How to apply:**` presentes
 4. Description specifique, pas generique
 5. Dates absolues (pas "recemment", "la semaine derniere")
 6. Pas de contenu interdit (code/architecture/git derivable)
 7. Coherence type ↔ contenu
+8. Liens `[[name]]` : reperer ceux qui visent une memoire qui va etre renommee, fusionnee ou supprimee (les liens vers une memoire jamais creee sont legitimes)
 
 Tenir un tableau des violations par fichier.
 
@@ -94,6 +95,8 @@ Detecter :
 - Deux fichiers couvrant le meme sujet
 - Info qui apparait dans plusieurs fichiers
 - Memoire qui devrait etre fusionnee avec une autre
+
+Pour chaque fusion envisagee, lister les fichiers qui contiennent `[[name]]` des memoires sources (`grep -l "\[\[<name>\]\]" *.md`) : ils devront pointer vers la memoire cible.
 
 Utiliser Grep pour trouver des mots-cles communs entre fichiers.
 
@@ -156,10 +159,11 @@ Ne JAMAIS appliquer sans validation explicite.
 
 ## Phase 10 : Application
 
-1. **Backup** : copier chaque fichier modifie en `*.backup-YYYY-MM-DD` AVANT modification
+1. **Backup** : copier tout le dossier HORS du repertoire memoire AVANT modification : `cp -r "<...>/memory" "<...>/memory.backup-YYYY-MM-DD"` (un `*.backup` laisse dans `memory/` serait pris pour une memoire)
 2. Supprimer les fichiers identifies (`rm`)
 3. Fusionner (lire sources, ecrire cible, supprimer sources)
-4. Refactorer (Edit pour frontmatter, Why/How, dates absolues)
+4. Refactorer (Edit pour frontmatter, migration `type` -> `metadata.type`, Why/How, dates absolues)
+4bis. Mettre a jour les liens `[[ancien-name]]` vers les memoires renommees ou fusionnees
 5. Reecrire MEMORY.md en sections semantiques + entrees < 150 chars
 6. **Verification finale** : relire MEMORY.md et chaque fichier modifie
 
@@ -172,6 +176,6 @@ Reporter en fin :
 
 - **Ne jamais inventer** une memoire qui n'existe pas. Reorganiser, pas creer ex nihilo.
 - **Preserver le contenu de valeur** : si une memoire viole les regles mais contient de l'info utile, refactorer plutot que supprimer.
-- **Backup avant tout** : `*.backup-YYYY-MM-DD` avant la moindre modification.
+- **Backup avant tout** : dossier `memory.backup-YYYY-MM-DD` a cote du dossier memoire (jamais dedans) avant la moindre modification.
 - **Demander en cas de doute** : memoire ambigue → AskUserQuestion plutot que decider seul.
 - **Ne pas toucher aux fichiers hors du repertoire memoire** : pas de modification de CLAUDE.md, settings.json, skills.
