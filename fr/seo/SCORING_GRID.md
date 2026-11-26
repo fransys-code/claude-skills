@@ -6,8 +6,8 @@ Systeme de scoring sur 7 dimensions. Total : 100 points.
 
 | Element | Points | Criteres |
 |---------|--------|----------|
-| **Title** | 6 | Present : 2 pts / Longueur optimale : 2 pts / Mot-cle cible : 2 pts |
-| **Meta Description** | 7 | Present : 2 pts / Longueur optimale : 2 pts / CTA ou contexte : 2 pts / Unique : 1 pt |
+| **Title** | 6 | Present : 2 pts / Longueur adaptee (~50-60 car., indicatif) : 2 pts / Mot-cle cible : 2 pts |
+| **Meta Description** | 7 | Present : 2 pts / Longueur adaptee (~150-160 car., indicatif) : 2 pts / CTA ou contexte : 2 pts / Unique : 1 pt |
 | **Open Graph** | 3 | og:title + og:description + og:image : 3 pts |
 | **Social Cards** | 2 | og:type + og:url : 2 pts |
 
@@ -23,7 +23,7 @@ Systeme de scoring sur 7 dimensions. Total : 100 points.
 | **Champs obligatoires** | 4 | Selon type de schema (Article, WebPage, Organization, Product) |
 | **Validation** | 3 | Aucun avertissement : 3 pts / 1-2 avertissements : 1 pt / Erreurs : 0 pts |
 
-Note : Ne pas penaliser l'absence de FAQPage (restreint aux sites gouv/sante). Ne pas recommander de schemas deprecies.
+Note : Ne pas penaliser l'absence de FAQPage (rich results FAQ plus affiches par Google depuis le 7 mai 2026). Ne pas recommander de schemas retires (HowTo, Practice Problem, Special Announcement, etc.). QAPage reste supporte.
 
 **Scoring** : Excellent (11-13) / Bon (8-10) / A ameliorer (<8)
 
@@ -34,11 +34,11 @@ Note : Ne pas penaliser l'absence de FAQPage (restreint aux sites gouv/sante). N
 | Element | Points | Criteres |
 |---------|--------|----------|
 | **Structure des titres** | 5 | H1 unique : 2 pts / Hierarchie logique : 2 pts / Mots-cles dans titres : 1 pt |
-| **Longueur du contenu** | 5 | EN 800+ = 5 pts, 400-800 = 3 pts / FR 600+ = 5 pts, 300-600 = 3 pts |
-| **Information Gain** | 4 | Contenu original avec valeur ajoutee : 2 pts / Donnees uniques ou proprietary : 2 pts |
+| **Couverture du sujet** | 5 | Repond completement a l'intention de recherche : 3 pts / Profondeur adaptee, sans remplissage : 2 pts (pas de longueur ideale selon Google ; le nombre de mots n'est qu'un indicateur) |
+| **Contenu non-commodity** | 4 | Point de vue unique ou experience de premiere main : 2 pts / Donnees uniques ou proprietaires : 2 pts |
 | **Qualite des liens** | 3 | Liens internes pertinents : 2 pts / Ancres descriptives : 1 pt |
 | **Multimedia** | 3 | Images avec alt : 1 pt / Videos ou graphiques : 1 pt / Infographies : 1 pt |
-| **Extractibilite IA** | 2 | Passages auto-suffisants 100-300 mots : 1 pt / Sections question-reponse : 1 pt |
+| **Lisibilite structurelle** | 2 | Reponse directe en debut de section : 1 pt / Titres, listes et tableaux clairs : 1 pt |
 
 **Scoring** : Excellent (18-22) / Bon (14-17) / A ameliorer (<14)
 
@@ -78,7 +78,7 @@ Secteurs YMYL (sante, finance) : minimum 15/18 recommande.
 | **robots.txt & Sitemap** | 2 | robots.txt valide : 1 pt / Sitemap XML present : 1 pt |
 | **Optimisation images** | 2 | Alt text complet : 1 pt / Formats modernes + compression : 1 pt |
 | **Structure URLs** | 2 | URLs descriptives : 1 pt / Canonicals corrects : 1 pt |
-| **Mobile & CWV** | 3 | Responsive valide : 1 pt / LCP < 2s : 1 pt / INP < 200ms + CLS < 0.1 : 1 pt |
+| **Mobile & CWV** | 3 | Responsive valide : 1 pt / LCP <= 2,5 s : 1 pt / INP <= 200 ms + CLS <= 0,1 : 1 pt (donnees terrain, 75e percentile) |
 | **HTTPS** | 1 | HTTPS actif et valide : 1 pt |
 
 **Scoring** : Excellent (9-10) / Bon (6-8) / A ameliorer (<6)
@@ -87,14 +87,16 @@ Secteurs YMYL (sante, finance) : minimum 15/18 recommande.
 
 ## 7. Visibilite IA (9 points)
 
-Nouvelle dimension evaluant la compatibilite avec les moteurs de recherche IA.
+Dimension evaluant l'eligibilite aux fonctionnalites IA de Google (AI Overviews, AI Mode) et l'acces des moteurs de recherche IA.
 
 | Element | Points | Criteres |
 |---------|--------|----------|
-| **Crawlers IA non bloques** | 3 | GPTBot, ClaudeBot, PerplexityBot, Google-Extended accessibles : 3 pts / Partiellement : 1 pt |
-| **llms.txt** | 2 | Present et conforme au standard : 2 pts / Absent : 0 pts |
-| **Contenu extractible** | 2 | Passages auto-suffisants de 100-300 mots : 1 pt / Headings en forme de questions : 1 pt |
+| **Crawlers de recherche accessibles** | 3 | Googlebot, Bingbot, OAI-SearchBot, Claude-SearchBot, PerplexityBot, Applebot accessibles (robots.txt **et** CDN/WAF) : 3 pts / Partiellement : 1 pt |
+| **Eligibilite fonctionnalites IA Google** | 2 | Page indexable avec snippet, sans `nosnippet`/`max-snippet` restrictif involontaire : 1 pt / Controle Search Console « Search generative AI » sur Inclure (ou exclusion deliberee) : 1 pt |
+| **Contenu exploitable** | 2 | Sections titrees avec reponse directe : 1 pt / Images et videos de qualite pertinentes : 1 pt |
 | **Entity linking** | 2 | sameAs vers profils externes : 1 pt / Entites clairement definies : 1 pt |
+
+Note : le blocage des crawlers d'entrainement (GPTBot, ClaudeBot, Google-Extended, Applebot-Extended) n'est pas penalise — c'est un choix business. llms.txt n'est pas note : Google indique ne pas l'utiliser (le mentionner comme optionnel).
 
 **Scoring** : Excellent (8-9) / Bon (5-7) / A ameliorer (<5)
 
@@ -125,11 +127,12 @@ Nouvelle dimension evaluant la compatibilite avec les moteurs de recherche IA.
 - Donnees structurees Product + Review + AggregateRating
 - Optimisation images et descriptions
 - Contenu original (pas de descriptions fabricant copiees)
+- Flux Merchant Center et fiche Google Business Profile (repris dans les reponses IA et les resultats Google)
 
 ### Actualites & Blog
 - Fraicheur du contenu (dateModified prominente)
 - Auteur et source d'information
-- Contenu structure pour extraction AI Overviews
+- Contenu non-commodity (analyse, experience, donnees propres) et sections clairement titrees
 
 ### B2B & SaaS
 - Etudes de cas et preuves sociales

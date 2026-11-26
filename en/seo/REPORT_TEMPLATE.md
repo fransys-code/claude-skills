@@ -95,11 +95,11 @@ Technology: [Next.js App Router / Pages Router / Other]
 
 ### 3. Content quality: [XX]/22
 - Heading structure: [X/5]
-- Content length: [X/5] — Average: [XXX] words
-- Information Gain: [X/4]
+- Topic coverage: [X/5] — Indicative average: [XXX] words
+- Non-commodity content: [X/4]
 - Link quality: [X/3]
 - Multimedia: [X/3]
-- AI extractability: [X/2]
+- Structural readability: [X/2]
 
 ### 4. E-E-A-T Authority: [XX]/18
 - Experience: [X/6]
@@ -120,10 +120,11 @@ Technology: [Next.js App Router / Pages Router / Other]
 - HTTPS: [X/1]
 
 ### 7. AI Visibility: [XX]/9
-- AI crawlers: [X/3]
-- llms.txt: [X/2]
-- Extractable content: [X/2]
+- Search crawlers accessible: [X/3]
+- Google AI features eligibility: [X/2]
+- Usable content: [X/2]
 - Entity linking: [X/2]
+- Not scored: llms.txt [Present/Absent], training crawlers [Allowed/Blocked — deliberate choice?]
 
 ---
 

@@ -17,13 +17,17 @@ Any file that doesn't fit into one of these 4 types is suspect.
 
 ```markdown
 ---
-name: {{short name}}
+name: {{slug-kebab-case}}
 description: {{one line, specific, used to judge future relevance}}
-type: {{user|feedback|project|reference}}
+metadata:
+  type: {{user|feedback|project|reference}}
 ---
 ```
 
-`originSessionId` field: tolerated but non-standard, can be removed.
+- `name`: short kebab-case slug. It is the identifier used by `[[name]]` links.
+- `type` lives under `metadata` (current format). A root-level `type:` = old format: migrate it under `metadata`.
+- Fields written by the harness under `metadata` (`node_type`, `originSessionId`...): **keep them as is**, never delete them.
+- Invented fields (`tags`, `priority`...): non-standard, to be removed.
 
 ## Body structure (feedback AND project only)
 
@@ -36,13 +40,19 @@ Must contain:
 
 For `user` and `reference` types, these lines are not required (the info is descriptive, not behavioral).
 
+## Links between memories
+
+- In the body, link related memories with `[[name]]` (the `name` from the other memory's frontmatter). Link generously.
+- A `[[name]]` that matches no memory is **not** an error: it marks a topic that deserves a future memory.
+- However, after a rename, merge or deletion, **update all `[[old-name]]`** that pointed to the affected memory (otherwise the link points to a topic that already existed).
+
 ## MEMORY.md = pure index
 
 Strict rules:
 - No frontmatter
 - One line per memory, format: `- [Title](file.md) — one-line hook`
 - Each line < 150 characters
-- Total < 200 lines (beyond = truncated by the harness)
+- Total < 200 lines (beyond = truncated by the harness: MEMORY.md is loaded into context at every session)
 - No memory content written directly (only pointers)
 - Semantic organization by topic, not chronological
 

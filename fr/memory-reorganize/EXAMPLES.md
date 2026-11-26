@@ -10,7 +10,8 @@ Cas types de refactorisation de memoires. A consulter pour calibrer le style et 
 ---
 name: data-pipeline architecture
 description: Structure et catalogue de la skill data-pipeline
-type: project
+metadata:
+  type: project
 ---
 # data-pipeline — extension 2026-04-15
 
@@ -40,9 +41,10 @@ Skill ETL avec 4 fichiers de support :
 
 ```markdown
 ---
-name: data-pipeline skill
+name: data-pipeline-skill
 description: Skill ETL pour orchestrer ingestions multi-sources avec validation au runtime. Couvre Postgres, BigQuery, S3, Snowflake.
-type: project
+metadata:
+  type: project
 ---
 
 Skill d'orchestration ETL avec validation forte au runtime, alignee best practices 2026.
@@ -129,6 +131,7 @@ name: release-checklist skill architecture
 description: Architecture of the release-checklist skill (refactored 2026-04-14)
 type: project
 originSessionId: 00000000-0000-0000-0000-000000000000
+tags: [skill, sre]
 ---
 Pre-deploy validation skill for backend services.
 Repo racine: `~/projects/internal-platform/`
@@ -152,7 +155,7 @@ Key rules:
 ```
 
 ### Problemes
-- Frontmatter contient `originSessionId` (non standard)
+- Frontmatter ancien format : `type` et `originSessionId` a la racine, `tags` non standard
 - `description` redondante (info dans `Why`)
 - Section "Architecture" entierement derivable d'un `ls` du dossier de la skill
 - "Key rules" : valeur reelle (regles operationnelles non derivables, imposees par SRE) — a garder
@@ -161,9 +164,11 @@ Key rules:
 
 ```markdown
 ---
-name: release-checklist skill
+name: release-checklist-skill
 description: Skill de validation pre-deploy pour services backend. Bloque les deploys risques et impose les checks obligatoires SRE.
-type: project
+metadata:
+  type: project
+  originSessionId: 00000000-0000-0000-0000-000000000000
 ---
 
 Skill pre-deploy pour services backend internes. Repo racine : `~/projects/internal-platform/`.
@@ -183,7 +188,8 @@ Skill pre-deploy pour services backend internes. Repo racine : `~/projects/inter
 - Les `Key rules` operationnelles meritent leur propre section nommee : ce sont des contraintes non derivables
 - L'architecture des fichiers support n'a pas sa place : le `ls` la donne
 - Description courte mais specifique : "skill de X" plutot que "Architecture de X"
-- Supprimer `originSessionId` (non standard, pas utile)
+- Migrer `type` et `originSessionId` sous `metadata` (ne jamais supprimer un champ ecrit par le harness) ; supprimer `tags` (invente)
+- `name` en kebab-case : c'est la cible des liens `[[release-checklist-skill]]` ; mettre a jour les liens qui visaient l'ancien nom
 
 ---
 
@@ -196,5 +202,6 @@ Skill pre-deploy pour services backend internes. Repo racine : `~/projects/inter
 | Memoire = doublon CLAUDE.md | Reglements globaux deja dans CLAUDE.md |
 | Memoire `project` sans Why/How | Faits sans motivation ni contexte d'application |
 | MEMORY.md = contenu inline | Sections multi-paragraphes au lieu de pointeurs |
-| Frontmatter exotique | `originSessionId`, `tags`, `priority` non standards |
+| Frontmatter ancien ou exotique | `type` a la racine (ancien format), `tags`, `priority` inventes |
+| Lien `[[name]]` orphelin apres fusion | Pointe vers une memoire renommee/fusionnee au lieu de la cible |
 | Dates relatives | "recemment", "la semaine derniere", "il y a 2 jours" |

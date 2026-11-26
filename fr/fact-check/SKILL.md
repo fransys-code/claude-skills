@@ -10,9 +10,11 @@ allowed-tools:
   - Write
   - WebSearch
   - WebFetch
+  - mcp__duckduckgo__search
+  - mcp__duckduckgo__fetch_content
+  - mcp__tavily__tavily_search
+  - mcp__tavily__tavily_extract
   - AskUserQuestion
-  - mcp__pubmed__search_pubmed
-  - mcp__pubmed__get_paper_fulltext
   - mcp__paper-search__search_pubmed
   - mcp__paper-search__search_arxiv
   - mcp__paper-search__search_google_scholar
@@ -42,6 +44,30 @@ Copier et suivre cette checklist :
 - [ ] Phase BIAIS : detection des biais et manipulation
 - [ ] Phase SYNTHESE : rapport genere avec verdict
 ```
+
+## Outils de recherche (cascade, a respecter aussi par les sous-agents)
+
+**Moteurs web** — ne passer au niveau suivant que si le precedent ne donne rien d'exploitable, et **ne jamais lancer deux moteurs sur la meme requete** :
+1. `WebSearch` — defaut. Index surtout anglophone/US.
+2. `mcp__duckduckgo__search` — des que la requete vise des sources **FR/EU** (`region="fr-fr"` : gouv.fr, ANSES, AFP Factuel, Les Decodeurs...) ou si (1) ne trouve rien.
+3. `mcp__tavily__tavily_search` — quota payant limite : seulement pour un point a fort enjeu ou (1) et (2) echouent.
+
+**Lire une page** : `WebFetch` ; si vide, tronquee ou bloquee (anti-bot, JS) -> `WebFetch` sur `https://r.jina.ai/<url>`, ou `mcp__duckduckgo__fetch_content`.
+
+**Bases scientifiques** : MCP `paper-search` s'il est disponible (PubMed, arXiv, bioRxiv, medRxiv, Google Scholar). Sinon, APIs publiques sans cle via `curl` :
+```bash
+# PubMed (NCBI E-utilities) : IDs des meta-analyses / revues systematiques, puis resumes
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&retmax=20&term=$(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))' "SUJET AND (meta-analysis[pt] OR systematic review[pt])")"
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&retmode=json&id=PMID1,PMID2"
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&rettype=abstract&retmode=text&id=PMID1"
+
+# Europe PMC : recherche + resumes + texte integral open access
+curl -s "https://www.ebi.ac.uk/europepmc/webservices/rest/search?format=json&pageSize=20&resultType=core&query=$(python3 -c 'import urllib.parse,sys; print(urllib.parse.quote(sys.argv[1]))' "SUJET")"
+
+# Retractation : un PMID donne est-il retracte ? (count > 0 = retracte)
+curl -s "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi?db=pubmed&retmode=json&term=PMID%5Buid%5D%20AND%20retracted%20publication%5Bpt%5D"
+```
+Semantic Scholar (`api.semanticscholar.org/graph/v1/paper/search`) renvoie souvent HTTP 429 sans cle : best-effort pour les citations, ne pas en dependre. Toujours borner la sortie (`| head -c 4000` ou `python3 -m json.tool | head -80`).
 
 ## 1. Extraire l'affirmation
 
@@ -81,23 +107,23 @@ Si des fact-checks existent deja : les integrer directement dans le rapport comm
 
 ## 4. Phase RECHERCHE — 4 recherches paralleles
 
-Lancer **en parallele via l'outil Agent** (une par sous-agent) :
+Lancer **en parallele via l'outil Agent** (une par sous-agent). Copier dans le brief de chaque sous-agent la section "Outils de recherche" ci-dessus.
 
 **Agent A — Verification factuelle directe**
-- WebSearch: `"[sujet] [fait cle]"` en francais
-- WebSearch: `"[sujet] [key fact]"` en anglais
+- `mcp__duckduckgo__search` (`region="fr-fr"`) : `"[sujet] [fait cle]"` en francais
+- WebSearch : `"[sujet] [key fact]"` en anglais
 - Chercher les sources primaires citees dans l'article
 
 **Agent B — Sources officielles et institutionnelles**
-- WebSearch: `"[sujet] site:gouv.fr OR site:europa.eu OR site:cnrs.fr OR site:.edu"`
+- `mcp__duckduckgo__search` (`region="fr-fr"`) : `"[sujet] site:gouv.fr OR site:europa.eu OR site:cnrs.fr"` ; WebSearch pour `site:.edu` / sources anglophones
 - Chercher communiques de presse, rapports officiels, publications scientifiques
 
 **Agent C — Contre-arguments et debunking**
-- WebSearch: `"[sujet] fake OR debunk OR exagere OR critique OR misleading"`
-- Chercher sur les sites de fact-checking (AFP Factuel, Les Decodeurs, Snopes, Full Fact)
+- WebSearch : `"[sujet] fake OR debunk OR misleading"` (Snopes, Full Fact, PolitiFact)
+- `mcp__duckduckgo__search` (`region="fr-fr"`) : `"[sujet] faux OR exagere OR intox"` (AFP Factuel, Les Decodeurs, Libe CheckNews)
 
 **Agent D — Contexte et nuance** (si sujet scientifique/technique)
-- Si pertinent : recherches PubMed / arXiv / Google Scholar via MCP paper-search
+- Si pertinent : PubMed / arXiv / Google Scholar via MCP `paper-search`, sinon APIs PubMed / Europe PMC (section "Outils de recherche")
 - WebSearch: `"[sujet] nuance OR limites OR incertitudes OR caveats"`
 
 ## 5. Phase APPROFONDISSEMENT — Sources primaires
@@ -144,4 +170,5 @@ Le rapport final est toujours en francais.
 - **Ne jamais dire "faux" si c'est "exagere"** — la nuance compte
 - **Langue des recherches** : francais ET anglais systematiquement
 - **Si sujet scientifique** : appliquer aussi les criteres de science-check (niveaux de preuve)
-- **Graceful degradation** : si une API est indisponible, continuer avec les autres sources
+- **Graceful degradation** : si une API ou un MCP est indisponible, passer au niveau suivant de la cascade et le signaler dans le rapport
+- **Cascade de recherche** : respecter l'ordre WebSearch -> duckduckgo -> tavily, jamais deux moteurs sur la meme requete

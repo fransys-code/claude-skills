@@ -17,6 +17,7 @@ Structured evaluation of Experience, Expertise, Authoritativeness and Trustworth
 - Inclusion of concrete details from previous projects
 - Case studies or examples from real experience
 - Clear description of role and responsibilities
+- "Non-commodity" content: brings what a summary of existing content or an AI model could not produce
 
 ---
 
@@ -72,6 +73,9 @@ Structured evaluation of Experience, Expertise, Authoritativeness and Trustworth
 - Author clearly identified with contact
 - Explicit disclosures of affiliations
 - Publication/update date visible
+- AI-generated content reviewed and fact-checked before publication (including title, meta description, structured data, alt text)
+- Context given to the reader on how the content was produced when automation is significant
+- Authentic customer reviews (no fake or undisclosed incentivized reviews)
 
 ---
 
@@ -86,6 +90,18 @@ Structured evaluation of Experience, Expertise, Authoritativeness and Trustworth
 | 14-17 | Acceptable | Published content but with caveats |
 | 10-13 | Weak | Major improvements recommended |
 | 0-9 | Very weak | Major revision necessary |
+
+**Conversion to the report score (/18)**: this grid (/25) is for detailed analysis. The report (`/seo` and `--mode eeat`) uses the weighting from `SCORING_GRID.md` section 4 (Experience 6 + Expertise 5 + Authority 4 + Trustworthiness 3 = 18): score each pillar out of 25 here, then convert it `round(score25 x weight / 25)` (e.g. Experience 20/25 -> round(20 x 6 / 25) = 5/6).
+
+---
+
+## AI-generated content
+
+The Quality Rater Guidelines (cited by Google's documentation on AI content, updated in October 2026) rate as Lowest:
+- **Section 4.6.5**: scaled content abuse, including pages mass-generated without added value
+- **Section 4.6.6**: main content created with little to no effort, originality or added value
+
+Using AI is not penalized in itself: penalize the lack of fact-checking, added value and experience. These guidelines are used to evaluate ranking systems; they are not a ranking guide.
 
 ---
 

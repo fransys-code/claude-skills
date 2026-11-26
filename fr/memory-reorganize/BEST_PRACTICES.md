@@ -17,13 +17,17 @@ Tout fichier qui ne rentre pas dans l'un de ces 4 types est suspect.
 
 ```markdown
 ---
-name: {{nom court}}
+name: {{slug-kebab-case}}
 description: {{une ligne, specifique, sert a juger la pertinence future}}
-type: {{user|feedback|project|reference}}
+metadata:
+  type: {{user|feedback|project|reference}}
 ---
 ```
 
-Champ `originSessionId` : tolere mais non standard, peut etre supprime.
+- `name` : slug court en kebab-case. C'est l'identifiant utilise par les liens `[[name]]`.
+- `type` vit sous `metadata` (format actuel). Un `type:` a la racine = ancien format : le migrer sous `metadata`.
+- Champs ecrits par le harness sous `metadata` (`node_type`, `originSessionId`...) : **les conserver tels quels**, ne jamais les supprimer.
+- Champs inventes (`tags`, `priority`...) : non standards, a supprimer.
 
 ## Body structure (feedback ET project uniquement)
 
@@ -36,13 +40,19 @@ Doit contenir :
 
 Pour les types `user` et `reference`, ces lignes ne sont pas obligatoires (l'info est descriptive, pas comportementale).
 
+## Liens entre memoires
+
+- Dans le body, lier les memoires liees avec `[[name]]` (le `name` du frontmatter de l'autre memoire). Lier genereusement.
+- Un `[[name]]` qui ne correspond a aucune memoire n'est **pas** une erreur : il marque un sujet qui merite une memoire future.
+- En revanche, apres un renommage, une fusion ou une suppression, **mettre a jour tous les `[[ancien-name]]`** qui visaient la memoire touchee (sinon le lien pointe vers un sujet qui a deja existe).
+
 ## MEMORY.md = pur index
 
 Regles strictes :
 - Pas de frontmatter
 - Une ligne par memoire, format : `- [Title](file.md) — one-line hook`
 - Chaque ligne < 150 caracteres
-- Total < 200 lignes (au-dela = tronque par le harness)
+- Total < 200 lignes (au-dela = tronque par le harness : MEMORY.md est charge dans le contexte a chaque session)
 - Aucun contenu de memoire ecrit directement (juste des pointeurs)
 - Organisation semantique par sujet, pas chronologique
 
